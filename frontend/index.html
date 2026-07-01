@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>HOPE — Donor Recipient Ranking</title>
+<style>
+  :root {
+    --ink: #10161D; --ink-soft: #4A5560; --paper: #F5F7F8; --panel: #FFFFFF;
+    --line: #DCE2E6; --teal: #14625F; --teal-deep: #0B4543; --teal-tint: #E3EFEE;
+    --amber: #C05621; --amber-tint: #FBE9DD;
+    --mono: 'IBM Plex Mono', 'SFMono-Regular', Consolas, monospace;
+    --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; background: var(--paper); color: var(--ink); font-family: var(--sans); }
+  body { padding: 28px clamp(16px,4vw,48px); }
+  .masthead { display:flex; align-items:baseline; justify-content:space-between; gap:16px; flex-wrap:wrap; margin-bottom:22px; border-bottom: 1px solid var(--line); padding-bottom:18px; }
+  .masthead h1 { font-size: 22px; font-weight:700; letter-spacing:-0.01em; margin:0; }
+  .masthead h1 .dot { color: var(--teal); }
+  .masthead .tag { font-family: var(--mono); font-size:11.5px; color: var(--ink-soft); text-transform:uppercase; letter-spacing:.06em; }
+  .masthead .meta { font-family: var(--mono); font-size:11px; color: var(--ink-soft); text-align:right; }
+  .layout { display:grid; grid-template-columns: 340px 1fr; gap:22px; align-items:start; }
+  @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+  .panel { background: var(--panel); border:1px solid var(--line); border-radius:10px; padding:18px 18px 20px; }
+  .panel + .panel { margin-top:18px; }
+  .panel h2 { font-size:12.5px; text-transform:uppercase; letter-spacing:.08em; color: var(--teal-deep); margin:0 0 14px; font-weight:700; }
+  .panel h2 .n { display:inline-block; width:18px; height:18px; line-height:18px; text-align:center; background:var(--teal); color:#fff; border-radius:4px; font-family:var(--mono); font-size:10.5px; margin-right:8px; }
+  label { display:block; font-size:11.5px; color: var(--ink-soft); margin: 12px 0 5px; font-weight:600; }
+  label:first-of-type { margin-top:0; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  select, input[type=number], input[type=range] { width:100%; font-family:var(--sans); font-size:13px; padding:7px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  select:focus, input:focus { outline:2px solid var(--teal); outline-offset:1px; }
+  .hla-grid { display:grid; grid-template-columns: 28px 1fr 1fr; gap:6px; align-items:center; margin-top:6px; }
+  .hla-grid .lab { font-family:var(--mono); font-size:11px; color:var(--ink-soft); }
+  .slider-val { font-family:var(--mono); font-size:11.5px; color:var(--teal-deep); float:right; }
+  .btnbar { display:flex; gap:8px; margin-top:18px; }
+  button { font-family:var(--sans); font-weight:700; font-size:13px; border:none; border-radius:7px; padding:10px 14px; cursor:pointer; }
+  .btn-primary { background:var(--teal); color:#fff; flex:1; }
+  .btn-primary:hover { background:var(--teal-deep); }
+  .btn-primary:disabled { background:#9fb8b6; cursor:not-allowed; }
+  .btn-ghost { background:transparent; color:var(--ink-soft); border:1px solid var(--line); }
+  .btn-ghost:hover { background:#EEF1F2; }
+  .wrow { display:flex; align-items:center; gap:8px; margin-top:8px; }
+  .wrow .wlabel { width:92px; font-size:11.5px; color:var(--ink-soft); font-weight:600; }
+  .wrow input[type=range] { flex:1; accent-color: var(--teal); }
+  .wrow .wval { width:32px; text-align:right; font-family:var(--mono); font-size:11.5px; }
+  .summary-bar { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:16px; }
+  .stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:12px 16px; min-width:130px; }
+  .stat .v { font-family:var(--mono); font-size:22px; font-weight:600; color:var(--teal-deep); line-height:1.1; }
+  .stat .l { font-size:10.5px; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.05em; margin-top:3px; }
+  table { width:100%; border-collapse:collapse; font-size:12.5px; }
+  thead th { text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; color:var(--ink-soft); border-bottom:1px solid var(--line); padding:7px 8px; font-weight:700; white-space:nowrap; }
+  tbody td { padding:8px 8px; border-bottom:1px solid #EEF1F2; font-family:var(--mono); white-space:nowrap; }
+  tbody tr:hover { background: var(--teal-tint); }
+  tbody tr.top td:first-child { box-shadow: inset 3px 0 0 var(--teal); }
+  .swatch { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:6px; vertical-align:middle; }
+  .pill { display:inline-block; padding:2px 7px; border-radius:20px; font-size:11px; font-family:var(--mono); }
+  .pill-good { background:var(--teal-tint); color:var(--teal-deep); }
+  .pill-warn { background:var(--amber-tint); color:var(--amber); }
+  .chart-wrap { position:relative; height:340px; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:11.5px; }
+  .legend .li { display:flex; align-items:center; gap:6px; }
+  .empty, .errorbox { color:var(--ink-soft); font-size:13px; padding:40px 10px; text-align:center; }
+  .errorbox { color:var(--amber); }
+  .footnote { font-family:var(--mono); font-size:10.5px; color:var(--ink-soft); margin-top:14px; line-height:1.5; }
+  .banner { font-family:var(--mono); font-size:11px; background:var(--amber-tint); color:var(--amber); border:1px solid var(--amber); border-radius:8px; padding:8px 12px; margin-bottom:16px; display:none; }
+</style>
+</head>
+<body>
+
+<div class="masthead">
+  <div>
+    <h1>HOPE</h1>
+    <div class="tag">Donor Recipient ranking &amp; predicted graft survival</div>
+  </div>
+  <div class="meta">SYNTHETIC DATA · NOT FOR CLINICAL USE<br><span id="apiStatus">connecting to API…</span></div>
+</div>
+
+<div id="modelBanner" class="banner">No Cox model loaded on the server yet — showing combined_score ranking only. Drop your exported <b>cox_model.pkl</b> into <b>backend/data/</b> and restart the server to enable predicted survival + the curve chart.</div>
+
+<div class="layout">
+  <div>
+    <div class="panel">
+      <h2><span class="n">1</span>Patient</h2>
+      <label>Blood type</label>
+      <select id="bloodType"><option>O</option><option>A</option><option>B</option><option>AB</option></select>
+      <div class="row2">
+        <div><label>Age</label><input type="number" id="age" min="18" max="85" value="52"></div>
+        <div><label>BMI</label><input type="number" id="bmi" min="14" max="55" step="0.1" value="24.5"></div>
+      </div>
+      <label>Biomarker severity <span class="slider-val" id="biomarkerVal">5.0</span></label>
+      <input type="range" id="biomarker" min="0" max="10" step="0.1" value="5.0">
+      <label>Home city (recipient location)</label>
+      <select id="city"></select>
+
+      <h2 style="margin-top:18px"><span class="n">2</span>HLA typing</h2>
+      <div class="hla-grid" id="hlaGrid"></div>
+
+      <div class="btnbar"><button class="btn-ghost" id="randomizeBtn" type="button">Randomize patient</button></div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="n">3</span>Ranking weights</h2>
+      <div id="weights"></div>
+      <div class="btnbar"><button class="btn-primary" id="runBtn" type="button">Find &amp; rank donors</button></div>
+    </div>
+  </div>
+
+  <div>
+    <div id="summaryBar" class="summary-bar" style="display:none"></div>
+    <div class="panel">
+      <h2>Survival curves — top candidates (Cox model)</h2>
+      <div class="chart-wrap"><canvas id="survChart"></canvas></div>
+      <div class="legend" id="chartLegend"></div>
+      <div class="footnote" id="chartFoot"></div>
+    </div>
+    <div class="panel">
+      <h2>Ranked candidates</h2>
+      <div id="tableWrap"><div class="empty">Fill in patient details and click "Find &amp; rank donors".</div></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

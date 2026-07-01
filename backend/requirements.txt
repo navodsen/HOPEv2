@@ -1,0 +1,11 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+pandas==2.2.2
+numpy==1.26.4
+lifelines==0.29.0
+joblib==1.4.2
+pydantic==2.9.2
+
+# only needed if you switch geo_method="osrm" or use geocode_unique_locations()
+geopy==2.4.1
+requests==2.32.3
